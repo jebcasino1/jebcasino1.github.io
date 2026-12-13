@@ -143,7 +143,7 @@ input{background:#000a;border:3px solid #b07a45}
 
 <p>Te same symbole w rzędzie od lewej: za 3, 4 lub 5 dostajesz stawkę razy mnożnik. Średni zwrot dla gracza (RTP): ok. 73%.</p>
 <section id="sz"><p id="szi"></p><div id="brd"></div>
-<div class="row" id="szb"><input id="szs" value="50k" aria-label="Stawka" style="width:130px"><button data-a="nowa">Utwórz grę</button><button data-a="anuluj">Anuluj grę</button><button data-a="remis">Remis</button><button data-a="poddaj">Poddaj</button></div>
+<div class="row" id="szb"><input id="szs" value="50k" aria-label="Stawka" style="width:130px"><button data-a="nowa">Utwórz grę</button><button data-a="bot" data-elo="100">Słaby bot 100</button><button data-a="bot" data-elo="200">Średni bot 200</button><button data-a="bot" data-elo="500">Git bot 500</button><button data-a="bot" data-elo="1000">Zajebisty bot 1000</button><button data-a="anuluj">Anuluj grę</button><button data-a="remis">Remis</button><button data-a="poddaj">Poddaj</button></div>
 <div class="row" id="szl"></div><p>Wygrany dostaje 90% puli. Przy remisie każdy odzyskuje 90% stawki. Masz 5 minut na ruch.</p></section>
 </div>
 <div id="big" role="status"></div>
@@ -279,12 +279,12 @@ function draw(){const g=G.gra,live=!!g&&!g.wynik,playing=live&&!!g.czarny,b=g?g.
  $('brd').replaceChildren(...[...Array(64)].map((_,i)=>{const s=g&&g.ja==='b'?63-i:i,p=b[s],e=el('i',((s>>3)+s)%2?'d':'');
   if(p!=='.')e.dataset.p=(p<'a'?'w':'b')+p.toUpperCase();if(s===sel)e.classList.add('s');if(g?.ruchy?.includes(sel*64+s))e.classList.add('m');
   e.onclick=()=>{const m=sel*64+s;if(g?.ruchy?.includes(m)){sel=-1;sz('ruch',{m})}else{sel=g?.ruchy?.some(r=>r>>6===s)?s:-1;draw()}};return e}));
- const t=!g?'Utwórz grę albo dołącz do czyjejś.':g.wynik?g.wynik:!g.czarny?'Czekasz na przeciwnika…':g.bialy+' (białe) vs '+g.czarny+', stawka '+fmt(g.stawka)+'. '+(g.ruchy?'Twój ruch':'Ruch rywala')+': '+g.sek+' s.'+(g.remis?' '+g.remis+' proponuje remis.':'');
- $('szi').textContent='Saldo: '+fmt(G.saldo??bal)+'. '+t;
- const show={nowa:!live,anuluj:live&&!playing,remis:playing,poddaj:playing};
+ const t=!g?'Utwórz grę albo dołącz do czyjejś.':g.wynik?g.wynik:!g.czarny?'Czekasz na przeciwnika…':g.bialy+' (białe) vs '+g.czarny+(g.stawka?', stawka '+fmt(g.stawka):', gra za darmo')+'. '+(g.ruchy?'Twój ruch':'Ruch rywala')+': '+g.sek+' s.'+(g.remis?' '+g.remis+' proponuje remis.':'');
+ $('szi').textContent='Saldo: '+fmt(G.saldo??bal)+'. '+t.replace('[Bot]','Bot '+g?.elo);
+ const show={nowa:!live,bot:!live,anuluj:live&&!playing,remis:playing&&g.bialy!=='[Bot]'&&g.czarny!=='[Bot]',poddaj:playing};
  for(const e of $('szb').children)e.hidden=e.id==='szs'?live:!show[e.dataset.a];
  $('szl').replaceChildren(...(live?[]:G.lista||[]).map(o=>{const e=el('button','');e.textContent='Zagraj z '+o.nick+' o '+fmt(o.stawka);e.onclick=()=>sz('dolacz',{id:o.id});return e}))}
-$('szb').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='nowa'){const stawka=kw($('szs').value);if(stawka)sz(a,{stawka})}else if(a!=='poddaj'||confirm('Na pewno poddać grę?'))sz(a)};
+$('szb').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='nowa'){const stawka=kw($('szs').value);if(stawka)sz(a,{stawka})}else if(a!=='poddaj'||confirm('Na pewno poddać grę?'))sz(a,a==='bot'?{elo:e.target.dataset.elo}:{})};
 $('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
 setInterval(()=>{if(chess&&logged&&!document.hidden)sz('stan')},3000);
 </script>
